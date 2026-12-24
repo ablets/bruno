@@ -1,5 +1,6 @@
 const { ipcMain } = require('electron');
 const { cloneGitRepository, getCollectionGitRepoUrl, listBranchesForRemoteUrl } = require('../utils/git');
+const { getSyncStatus, commitAndSync } = require('../utils/git-sync');
 const { createDirectory, removeDirectory } = require('../utils/filesystem');
 
 const getCollectionGitRemoteUrl = async (collectionPath) => {
@@ -45,6 +46,9 @@ const registerGitIpc = (mainWindow) => {
   );
 
   ipcMain.handle('renderer:list-remote-branches-for-url', handleListRemoteBranches);
+
+  ipcMain.handle('renderer:git-sync-status', (event, workspacePath) => getSyncStatus(workspacePath));
+  ipcMain.handle('renderer:git-sync', (event, workspacePath, options) => commitAndSync(workspacePath, options));
 };
 
 module.exports = registerGitIpc;
